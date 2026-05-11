@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMEC Locations Heatmap</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <style>
+        * { margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; }
+        #map { width: 100vw; height: 100vh; }
+        .info { padding: 10px; background: white; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="https://unpkg.com/simpleheat@1.1.1/simpleheat.js"></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+    <script>
+        // Initialize map centered on CONUS
+        const map = L.map('map').setView([39.8, -95.583], 4);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Location data with coordinates
+        const locations = {
+            'Aurora,CO': [39.7294, -104.8202],
+            'Washington MD/VA,DC': [38.9072, -77.0369],
+            'Clay/Duval County,FL': [30.2672, -81.7617],
+            'Oviedo,FL': [28.6571, -81.2077],
+            'Tampa,FL': [27.9506, -82.4572],
+            'Augusta,GA': [33.4735, -81.9754],
+            'Lawrenceville,GA': [33.9469, -83.9873],
+            'Wheaton,IL': [41.8629, -88.1074],
+            'Carmel,IN': [39.9784, -86.1180],
+            'La Porte,IN': [41.6086, -86.7174],
+            'Bowie,MD': [39.0204, -76.7282],
+            'Lexington,MA': [42.4472, -71.2283],
+            'Fenton,MI': [42.7808, -83.7453],
+            'Ingham/Shiawasse County,MI': [42.7335, -84.5467],
+            'Twin Cities,MN': [44.9778, -93.2650],
+            'Gulf Coast,MS': [30.2466, -89.2428],
+            'Fair Grove,MO': [37.3192, -93.5581],
+            'Kansas City,MO': [39.0997, -94.5786],
+            'Wolfeboro,NH': [43.5884, -71.3159],
+            'Central Jersey,NJ': [40.2206, -74.7597],
+            'Santa Fe,NM': [35.0853, -106.6504],
+            'Philipstown,NY': [41.3617, -73.9727],
+            'Asheville,NC': [35.5951, -82.5515],
+            'Southern Pines,NC': [35.1914, -79.3938],
+            'Morrow,OH': [39.3427, -84.4618],
+            'Steubenville,OH': [40.3686, -80.7292],
+            'Hillsboro,OR': [45.5316, -122.9992],
+            'Portland,OR': [45.5152, -122.6784],
+            'Wilsonville,OR': [45.2926, -122.7747],
+            'Boiling Springs,PA': [40.3161, -76.8286],
+            'Cochranville,PA': [39.8478, -75.7961],
+            'Gouldsboro,PA': [41.4206, -75.4217],
+            'Philadelphia,PA': [39.9526, -75.1652],
+            'Pittsburgh,PA': [40.4406, -79.9959],
+            'Aiken,SC': [33.5505, -81.7181],
+            'Greenville,SC': [34.8526, -82.3940],
+            'Maryville,TN': [35.7701, -83.9754],
+            'Alvin,TX': [29.4250, -95.2464],
+            'Amarillo,TX': [35.0890, -101.6040],
+            'Bryan/College Station,TX': [30.6295, -96.3349],
+            'Fort Worth,TX': [32.7555, -97.3308],
+            'Glen Rose,TX': [32.2336, -97.7821],
+            'San Antonio,TX': [29.4241, -98.4936],
+            'Charlottesville,VA': [38.0293, -78.4767],
+            'Lynchburg,VA': [37.4136, -79.1423],
+            'Norfolk,VA': [36.8508, -76.2859],
+            'New Richmond,WI': [45.1583, -92.4617],
+            'Prattville,AL': [32.4649, -86.4681],
+            'Yuma,AZ': [32.7321, -114.6267],
+            'Northwest area,AR': [36.3725, -94.2042],
+            'Fremont,CA': [37.5485, -121.9886],
+            'Fresno,CA': [36.7469, -119.7726],
+            'Lodi,CA': [38.1343, -120.6625],
+            'San Joaquin County,CA': [37.9577, -121.2708],
+            'Santa Ana,CA': [33.7455, -117.8677],
+            'Ventura County,CA': [34.2805, -119.2945],
+            'Windsor,CO': [40.4827, -104.7961],
+            'Eastern CT,CT': [41.3758, -72.1614],
+            'Green Cove Springs/Orange Park/Jacksonville,FL': [30.1783, -81.6833],
+            'Jacksonville,FL': [30.3322, -81.6557],
+            'Miami,FL': [25.7617, -80.1918],
+            'Naples,FL': [26.1420, -81.7948],
+            'Star,ID': [43.6919, -116.3915],
+            'Champaign,IL': [40.1164, -88.2434],
+            'Wichita,KS': [37.6872, -97.3301],
+            'Annapolis,MD': [38.9784, -76.4922],
+            'Dawson,MN': [43.7292, -95.2147],
+            'Sleepy Eye,MN': [44.3233, -95.1706],
+            'Farmington,MO': [37.7764, -90.4156],
+            'Indian Springs,NV': [36.1508, -115.8778],
+            'Upper Valley Region,NH/VT': [43.6150, -72.3150],
+            'Perth Amboy,NJ': [40.5144, -74.2661],
+            'Brooklyn,NY': [40.6782, -73.9442],
+            'Finger Lakes,NY': [42.5553, -76.9453],
+            'North Fork Long Island,NY': [41.0963, -72.4444],
+            'Charlotte,NC': [35.2271, -80.8431],
+            'Roxboro,NC': [36.3992, -78.9542],
+            'Wendell,NC': [35.7742, -78.6206],
+            'Minot,ND': [48.2382, -101.2953],
+            'Berea,OH': [41.3656, -81.8599],
+            'Dayton,OH': [39.7589, -84.1916],
+            'Lorain County,OH': [41.4535, -82.1808],
+            'Denver,PA': [40.2110, -75.9437],
+            'Bluffton,SC': [32.2245, -80.8618],
+            'Charleston/Summerville,SC': [32.7765, -80.2764],
+            'Summerville,SC': [33.0090, -80.1657],
+            'Seneca,SC': [34.6767, -82.9556],
+            'Cleveland,TN': [35.2975, -84.8759],
+            'Nashville,TN': [36.1627, -86.7816],
+            'Nashville (Franklin),TN': [35.9181, -86.8676],
+            'Nacogdoches,TX': [31.6037, -94.6551],
+            'Tyler,TX': [32.3513, -95.3011],
+            'Winnsboro,TX': [32.9667, -95.5167],
+            'Ogden,UT': [41.2239, -111.9735],
+            'Riverton,UT': [40.4042, -111.9067],
+            'Front Royal,VA': [38.9081, -78.2010],
+            'Stafford,VA': [38.4244, -77.4692],
+            'Seattle/Tacoma,WA': [47.6062, -122.3321],
+            'Sumner,WA': [47.2099, -122.2347],
+            'Green Bay,WI': [44.5148, -88.0133],
+            'Horicon,WI': [43.7869, -88.6275],
+            'Plymouth,WI': [43.7532, -87.9644],
+            'Rio,WI': [43.0644, -89.5489]
+        };
+
+        // Convert locations to heatmap data points
+        const heatData = Object.values(locations).map(coord => [...coord, 1]);
+
+        // Add heatmap layer
+        L.heatLayer(heatData, {
+            radius: 40,
+            blur: 20,
+            maxZoom: 17,
+            max: 1,
+            gradient: {0.0: '#0000ff', 0.25: '#00ffff', 0.5: '#00ff00', 0.75: '#ffff00', 1.0: '#ff0000'}
+        }).addTo(map);
+
+        // Check if location has ISO marker by matching against location name
+        const isoLocations = new Set([
+            'Prattville,AL', 'Yuma,AZ', 'Northwest area,AR', 'Fremont,CA', 'Fresno,CA',
+            'Lodi,CA', 'San Joaquin County,CA', 'Santa Ana,CA', 'Ventura County,CA',
+            'Windsor,CO', 'Eastern CT,CT', 'Green Cove Springs/Orange Park/Jacksonville,FL',
+            'Jacksonville,FL', 'Miami,FL', 'Naples,FL', 'Star,ID', 'Champaign,IL',
+            'Carmel,IN', 'Wichita,KS', 'Annapolis,MD', 'Dawson,MN', 'Sleepy Eye,MN',
+            'Farmington,MO', 'Indian Springs,NV', 'Upper Valley Region,NH/VT',
+            'Perth Amboy,NJ', 'Santa Fe,NM', 'Brooklyn,NY', 'Finger Lakes,NY',
+            'North Fork Long Island,NY', 'Charlotte,NC', 'Roxboro,NC', 'Wendell,NC',
+            'Minot,ND', 'Berea,OH', 'Dayton,OH', 'Lorain County,OH', 'Wilsonville,OR',
+            'Gouldsboro,PA', 'Denver,PA', 'Bluffton,SC', 'Charleston/Summerville,SC',
+            'Summerville,SC', 'Seneca,SC', 'Cleveland,TN', 'Nashville,TN',
+            'Nashville (Franklin),TN', 'Nacogdoches,TX', 'Tyler,TX', 'Winnsboro,TX',
+            'Ogden,UT', 'Riverton,UT', 'Front Royal,VA', 'Stafford,VA', 'Seattle/Tacoma,WA',
+            'Sumner,WA', 'Green Bay,WI', 'Horicon,WI', 'Plymouth,WI', 'Rio,WI'
+        ]);
+
+        // Add markers for visibility
+        Object.entries(locations).forEach(([name, coords]) => {
+            const hasISO = isoLocations.has(name);
+            const fillColor = hasISO ? '#00ff00' : '#ff0000';
+            const markerLabel = hasISO ? `${name} (ISO)` : name;
+
+            L.circleMarker(coords, {
+                radius: 8,
+                fillColor: fillColor,
+                color: '#fff',
+                weight: 1,
+                opacity: 0.5,
+                fillOpacity: 0.5
+            }).bindPopup(markerLabel).addTo(map);
+        });
+    </script>
+</body>
+</html>
