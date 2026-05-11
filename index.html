@@ -20,8 +20,8 @@
     <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 
     <script>
-        // Initialize map centered on CONUS
-        const map = L.map('map').setView([39.8, -95.583], 4);
+        // Initialize map centered globally to show both US and international locations
+        const map = L.map('map').setView([20, 0], 2);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors',
@@ -132,7 +132,16 @@
             'Green Bay,WI': [44.5148, -88.0133],
             'Horicon,WI': [43.7869, -88.6275],
             'Plymouth,WI': [43.7532, -87.9644],
-            'Rio,WI': [43.0644, -89.5489]
+            'Rio,WI': [43.0644, -89.5489],
+            'Bridgend, Wales,UK': [51.5107, -3.5808],
+            'Edmonton/Alberta,CAN': [53.5461, -113.4938],
+            'Olds/Airdrie Alberta,CAN': [51.7833, -114.1167],
+            'St Catharines/Ontario,CAN': [43.1426, -79.2439],
+            'Naples,ITA': [40.8518, 14.2681],
+            'Musashimurayama/Tokyo,JAP': [35.7370, 139.5191],
+            'Yokohama,JAP': [35.4437, 139.6380],
+            'Metro Manila,PHL': [14.5995, 120.9842],
+            'Dubai,UAE': [25.2048, 55.2708]
         };
 
         // Convert locations to heatmap data points
@@ -162,7 +171,9 @@
             'Summerville,SC', 'Seneca,SC', 'Cleveland,TN', 'Nashville,TN',
             'Nashville (Franklin),TN', 'Nacogdoches,TX', 'Tyler,TX', 'Winnsboro,TX',
             'Ogden,UT', 'Riverton,UT', 'Front Royal,VA', 'Stafford,VA', 'Seattle/Tacoma,WA',
-            'Sumner,WA', 'Green Bay,WI', 'Horicon,WI', 'Plymouth,WI', 'Rio,WI'
+            'Sumner,WA', 'Green Bay,WI', 'Horicon,WI', 'Plymouth,WI', 'Rio,WI',
+            'Edmonton/Alberta,CAN', 'Olds/Airdrie Alberta,CAN', 'St Catharines/Ontario,CAN',
+            'Naples,ITA', 'Musashimurayama/Tokyo,JAP', 'Yokohama,JAP', 'Metro Manila,PHL', 'Dubai,UAE'
         ]);
 
         // Add markers for visibility
